@@ -3,8 +3,12 @@ import mongoose from "mongoose"
 import userRouter from "./Routes/userRouter.js";
 import jwt from "jsonwebtoken"
 import productRouter from "./Routes/productRouter.js";
+import cors from "cors"
+import dotenv from "dotenv";
 
-const  mongoURI = "mongodb+srv://admin:1234@cluster0.b5xyryv.mongodb.net/?appName=Cluster0"
+dotenv.config()
+
+const  mongoURI = process.env.MONGO_URL
 
 mongoose.connect(mongoURI).then(
     ()=>{
@@ -16,6 +20,7 @@ mongoose.connect(mongoURI).then(
 
 
 let app =  express()
+app.use(cors())
 
 app.use(express.json())
 
@@ -27,7 +32,7 @@ app.use(
         if(authorizationHeader != null){
             const token = authorizationHeader.replace("Bearer ", "")
         
-            jwt.verify(token, "emosh69@69",
+            jwt.verify(token, process.env.JWT_SECRET,
                 (error,content)=>{
                     if(content == null){
                         console.log("invalid token");
@@ -55,8 +60,8 @@ app.use(
 )
 
 
-app.use("/users", userRouter)
-app.use("/product", productRouter)
+app.use("/api/users", userRouter)
+app.use("/api/product", productRouter)
 
 
 

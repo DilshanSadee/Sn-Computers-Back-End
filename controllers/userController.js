@@ -63,10 +63,10 @@ export function loginUser(req,res){
     User.find({email : email}).then(
         (users)=>{
             if(users[0] == null){
-                res.json({
+                res.status(404).json({
                     message : "user not found"
                 })
-            }else{
+            }else {
 
                 const user = users[0]
 
@@ -81,17 +81,22 @@ export function loginUser(req,res){
                        isEmailVerified : user.isEmailVerified,
                        image : user.image
                     }
-                    const token = jwt.sign(payload, "emosh69@69",{
+                    const token = jwt.sign(payload, process.env.JWT_SECRET,{
                         expiresIn: "300h"
                     })
                     res.json({
                         message : "login succesfull",
-                        token : token
+                        token : token,
+                        role : user.role
+                    })
+                }else if( !isPasswordCorrect){
+                    res.status(401).json({
+                        message : "invalid email or password "
                     })
                 }
                 
                else(
-                   res.json({
+                   res.status(401).json({
                     message : "invalid login"
                    })
                     
